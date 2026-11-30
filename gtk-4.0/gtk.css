@@ -9787,3 +9787,20 @@ revealer.bottom-bar_raised {
 gutter {
     background-color: var(--surface);
 }
+
+/* Window controls hover: replace the theme's oversized rounded-rectangle
+   background with one properly sized circular highlight, with no layout shift. */
+headerbar windowcontrols > button:hover:not(.suggested-action):not(.destructive-action) {
+  background-color: transparent;
+  border-radius: 0;
+}
+
+windowcontrols > button:hover {
+  transform: none;
+}
+
+windowcontrols > button:hover > image {
+  background-color: color-mix(in srgb, var(--primary) 15%, transparent);
+  border-radius: 100%;
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--primary) 15%, transparent);
+}
