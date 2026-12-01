@@ -214,7 +214,7 @@ def main() -> int:
         return 1
 
     settings = get_settings()
-    if not settings.settings_schema.has_key("pipelines"):
+    if not lookup_schema(SCHEMA).has_key("pipelines"):
         print("apply-blur-preset: this Blur My Shell version has no "
               "`pipelines` key (needs Blur My Shell >= 76)", file=sys.stderr)
         return 1
@@ -257,7 +257,7 @@ def main() -> int:
                 key: (child_settings.get_user_value(key).print_(True)
                       if child_settings.get_user_value(key) is not None else None)
                 for key in keys
-                if child_settings.settings_schema.has_key(key)
+                if lookup_schema(f"{SCHEMA}.{child}").has_key(key)
             }
         STATE_DIR.mkdir(parents=True, exist_ok=True)
         STATE_FILE.write_text(json.dumps(state, indent=2))
