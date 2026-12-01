@@ -1,1 +1,204 @@
-{"components":{"appfolder":{"blur":true,"blur-behind-folders":true,"pipeline":"material_gnome_shell","style-dialogs":1},"applications":{"blur":false,"dynamic-opacity":true,"enable-all":false,"opacity":230,"pipeline":"material_gnome_shell"},"coverflow-alt-tab":{"blur":true,"pipeline":"material_gnome_shell"},"dash-to-dock":{"blur":true,"override-background":false,"pipeline":"material_gnome_shell","static-blur":true,"style-dash-to-dock":0,"unblur-in-overview":false},"lockscreen":{"blur":false},"overview":{"blur":true,"pipeline":"material_gnome_overview","style-components":3},"panel":{"blur":true,"corner-radius":0,"override-background":false,"pipeline":"material_gnome_shell","static-blur":true,"style-panel":0,"unblur-in-overview":true},"popup":{"blur":true,"override-background":false,"pipeline":"material_gnome_shell","preserve-shell-theme":true,"static-blur":false,"style-popup":3},"screenshot":{"blur":true,"pipeline":"material_gnome_shell"},"window-list":{"blur":true,"pipeline":"material_gnome_shell"}},"deliberate_choices":["override-background: false everywhere — the theme, not Blur My Shell, owns the surface colour. This only works together with the companion CSS that makes those surfaces translucent (gnome-shell-blur-overrides.css); with the stock opaque surfaces the blur sits hidden underneath.","Panel and dock use static blur: cheaper, and Blur My Shell itself recommends static blur to avoid panel artefacts. Popups use dynamic blur because they open over applications, not just wallpaper.","Applications blur is OFF by default and enable-all stays false. Iridescence turns it on for every app; for a theme preset that is too aggressive — it makes text/icons translucent too. It is left as a documented opt-in.","Lockscreen blur is OFF: GNOME already blurs the lockscreen wallpaper, stacking both looks wrong.","Panel corner-radius is 0 in Blur My Shell: Material GNOME's panel shape comes from its swappable layouts (0px for unified/default, 999px for pill layouts, etc.), not from one global radius. A single BMS panel radius cannot match all layouts."],"name":"Material GNOME — Blur My Shell preset (DRAFT)","palette_default_dark":{"on_surface":"#e7e2d5","primary":"#d2c972","surface":"#15140c","surface_container":"#212017","surface_container_high":"#2c2a21"},"palette_source":"Same semantic tokens as COLORS.md / scripts/apply-theme.py. Colours below are token references, so this preset can be regenerated from any themes/*.json preset the same way colors.css is.","pipelines":[{"effects":[{"id":"mg_overview_blur","params":{"brightness":0.85,"unscaled_radius":30},"type":"dual_kawase_blur"},{"id":"mg_overview_surface","params":{"blend_mode":0,"blend_mode_name":"normal","color_rgba":[0.0824,0.0784,0.0471,0.55],"color_token":"surface"},"type":"color"},{"id":"mg_overview_accent","params":{"blend_mode":0,"blend_mode_name":"normal","color_rgba":[0.8235,0.7882,0.4471,0.08],"color_token":"primary"},"type":"color"}],"id":"material_gnome_overview","name":"Material GNOME Overview","notes":"Overview blur in Blur My Shell is static (computed from the wallpaper), so this is the cheap pipeline. The surface colour effect is what makes it read as Material GNOME instead of generic blurred wallpaper; the accent effect is deliberately faint (alpha 0.08).","used_by":["overview"]},{"effects":[{"id":"mg_shell_blur","params":{"brightness":0.95,"unscaled_radius":45},"type":"dual_kawase_blur"},{"id":"mg_shell_luminosity","params":{"saturation_multiplicator":1.05},"type":"luminosity"},{"id":"mg_shell_tint","params":{"blend_mode":0,"blend_mode_name":"normal","color_rgba":[0.1294,0.1255,0.0902,0.25],"color_token":"surface_container"},"type":"color"},{"id":"mg_shell_noise","params":{"lightness":1.0,"noise":0.06},"type":"noise"}],"id":"material_gnome_shell","name":"Material GNOME Shell & Popups","notes":"Radius 45, not Iridescence's 100: 100 is the maximum and costs the most GPU for very little visual difference on small surfaces like menus. Noise is there only to break up colour banding in the blur, keep it low.","used_by":["panel","dash-to-dock","popup","appfolder","screenshot","window-list","coverflow-alt-tab","applications (opt-in)"]}],"popup_corner_radii_from_material_gnome_template":{"_source":"gnome-shell/gnome-shell-template.css in SakibShahariar/material-gnome-theme: .quick-settings 24px, .calendar 18px, .popup-menu-content 12px, .message/.notification-banner 18-20px, .modal-dialog 18px, switcher/osd container 18px, .screenshot-ui-panel 32px. These differ from Blur My Shell's defaults (Quick Settings 36, calendar 30) — using the defaults is what the Blur My Shell v78 release post warned breaks the look of themed popups.","calendar-corner-radius":18,"candidate-corner-radius":12,"corner-radius":18,"dialog-corner-radius":18,"menu-corner-radius":12,"notification-corner-radius":18,"osd-corner-radius":18,"osd-window-corner-radius":18,"osk-corner-radius":0,"quick-settings-corner-radius":24,"resize-popup-corner-radius":12,"screenshot-corner-radius":32,"submenu-corner-radius":24},"status":"draft, not tested in a live GNOME session","target":{"blur_my_shell":">= 76 (pipelines use dual_kawase_blur; settings-version 4 schema checked)","material_gnome":"default palette, themes/Material-Gnome.json (the palette the checked-in colors.css files are generated from)"}}
+{
+  "components": {
+    "appfolder": {
+      "blur": true,
+      "blur-behind-folders": true,
+      "pipeline": "material_gnome_shell",
+      "style-dialogs": 1
+    },
+    "applications": {
+      "blur": true,
+      "dynamic-opacity": true,
+      "enable-all": true,
+      "opacity": 230,
+      "pipeline": "material_gnome_shell"
+    },
+    "coverflow-alt-tab": {
+      "blur": true,
+      "pipeline": "material_gnome_shell"
+    },
+    "dash-to-dock": {
+      "blur": true,
+      "override-background": false,
+      "pipeline": "material_gnome_shell",
+      "static-blur": true,
+      "style-dash-to-dock": 0,
+      "unblur-in-overview": false
+    },
+    "lockscreen": {
+      "blur": false
+    },
+    "overview": {
+      "blur": true,
+      "pipeline": "material_gnome_overview",
+      "style-components": 3
+    },
+    "panel": {
+      "blur": true,
+      "corner-radius": 0,
+      "override-background": false,
+      "pipeline": "material_gnome_shell",
+      "static-blur": true,
+      "style-panel": 0,
+      "unblur-in-overview": true
+    },
+    "popup": {
+      "blur": true,
+      "override-background": false,
+      "pipeline": "material_gnome_shell",
+      "preserve-shell-theme": true,
+      "static-blur": false,
+      "style-popup": 3
+    },
+    "screenshot": {
+      "blur": true,
+      "pipeline": "material_gnome_shell"
+    },
+    "window-list": {
+      "blur": true,
+      "pipeline": "material_gnome_shell"
+    }
+  },
+  "deliberate_choices": [
+    "override-background: false everywhere \u2014 the theme, not Blur My Shell, owns the surface colour. This only works together with the companion CSS that makes those surfaces translucent (gnome-shell-blur-overrides.css); with the stock opaque surfaces the blur sits hidden underneath.",
+    "Panel and dock use static blur: cheaper, and Blur My Shell itself recommends static blur to avoid panel artefacts. Popups use dynamic blur because they open over applications, not just wallpaper.",
+    "Applications blur is OFF by default and enable-all stays false. Iridescence turns it on for every app; for a theme preset that is too aggressive \u2014 it makes text/icons translucent too. It is left as a documented opt-in.",
+    "Lockscreen blur is OFF: GNOME already blurs the lockscreen wallpaper, stacking both looks wrong.",
+    "Panel corner-radius is 0 in Blur My Shell: Material GNOME's panel shape comes from its swappable layouts (0px for unified/default, 999px for pill layouts, etc.), not from one global radius. A single BMS panel radius cannot match all layouts."
+  ],
+  "name": "Material GNOME \u2014 Blur My Shell preset (DRAFT)",
+  "palette_default_dark": {
+    "on_surface": "#e7e2d5",
+    "primary": "#d2c972",
+    "surface": "#15140c",
+    "surface_container": "#212017",
+    "surface_container_high": "#2c2a21"
+  },
+  "palette_source": "Same semantic tokens as COLORS.md / scripts/apply-theme.py. Colours below are token references, so this preset can be regenerated from any themes/*.json preset the same way colors.css is.",
+  "pipelines": [
+    {
+      "effects": [
+        {
+          "id": "mg_overview_blur",
+          "params": {
+            "brightness": 0.85,
+            "unscaled_radius": 30
+          },
+          "type": "dual_kawase_blur"
+        },
+        {
+          "id": "mg_overview_surface",
+          "params": {
+            "blend_mode": 0,
+            "blend_mode_name": "normal",
+            "color_rgba": [
+              0.0824,
+              0.0784,
+              0.0471,
+              0.55
+            ],
+            "color_token": "surface"
+          },
+          "type": "color"
+        },
+        {
+          "id": "mg_overview_accent",
+          "params": {
+            "blend_mode": 0,
+            "blend_mode_name": "normal",
+            "color_rgba": [
+              0.8235,
+              0.7882,
+              0.4471,
+              0.08
+            ],
+            "color_token": "primary"
+          },
+          "type": "color"
+        }
+      ],
+      "id": "material_gnome_overview",
+      "name": "Material GNOME Overview",
+      "notes": "Overview blur in Blur My Shell is static (computed from the wallpaper), so this is the cheap pipeline. The surface colour effect is what makes it read as Material GNOME instead of generic blurred wallpaper; the accent effect is deliberately faint (alpha 0.08).",
+      "used_by": [
+        "overview"
+      ]
+    },
+    {
+      "effects": [
+        {
+          "id": "mg_shell_blur",
+          "params": {
+            "brightness": 0.95,
+            "unscaled_radius": 45
+          },
+          "type": "dual_kawase_blur"
+        },
+        {
+          "id": "mg_shell_luminosity",
+          "params": {
+            "saturation_multiplicator": 1.05
+          },
+          "type": "luminosity"
+        },
+        {
+          "id": "mg_shell_tint",
+          "params": {
+            "blend_mode": 0,
+            "blend_mode_name": "normal",
+            "color_rgba": [
+              0.1294,
+              0.1255,
+              0.0902,
+              0.25
+            ],
+            "color_token": "surface_container"
+          },
+          "type": "color"
+        },
+        {
+          "id": "mg_shell_noise",
+          "params": {
+            "lightness": 1.0,
+            "noise": 0.06
+          },
+          "type": "noise"
+        }
+      ],
+      "id": "material_gnome_shell",
+      "name": "Material GNOME Shell & Popups",
+      "notes": "Radius 45, not Iridescence's 100: 100 is the maximum and costs the most GPU for very little visual difference on small surfaces like menus. Noise is there only to break up colour banding in the blur, keep it low.",
+      "used_by": [
+        "panel",
+        "dash-to-dock",
+        "popup",
+        "appfolder",
+        "screenshot",
+        "window-list",
+        "coverflow-alt-tab",
+        "applications (opt-in)"
+      ]
+    }
+  ],
+  "popup_corner_radii_from_material_gnome_template": {
+    "_source": "gnome-shell/gnome-shell-template.css in SakibShahariar/material-gnome-theme: .quick-settings 24px, .calendar 18px, .popup-menu-content 12px, .message/.notification-banner 18-20px, .modal-dialog 18px, switcher/osd container 18px, .screenshot-ui-panel 32px. These differ from Blur My Shell's defaults (Quick Settings 36, calendar 30) \u2014 using the defaults is what the Blur My Shell v78 release post warned breaks the look of themed popups.",
+    "calendar-corner-radius": 18,
+    "candidate-corner-radius": 12,
+    "corner-radius": 18,
+    "dialog-corner-radius": 18,
+    "menu-corner-radius": 12,
+    "notification-corner-radius": 18,
+    "osd-corner-radius": 18,
+    "osd-window-corner-radius": 18,
+    "osk-corner-radius": 0,
+    "quick-settings-corner-radius": 24,
+    "resize-popup-corner-radius": 12,
+    "screenshot-corner-radius": 32,
+    "submenu-corner-radius": 24
+  },
+  "status": "draft, not tested in a live GNOME session",
+  "target": {
+    "blur_my_shell": ">= 76 (pipelines use dual_kawase_blur; settings-version 4 schema checked)",
+    "material_gnome": "default palette, themes/Material-Gnome.json (the palette the checked-in colors.css files are generated from)"
+  }
+}

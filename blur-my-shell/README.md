@@ -133,7 +133,7 @@ python3 ./apply-blur-preset.py --restore   # undo
 - Iridescence `blur-my-shell.js` (pakovm-git/Iridescence) — pipeline
   ids, base+accent colour pattern, backup/restore pattern, and the
   component preset this draft diverges from on radii, panel/dock
-  static blur, lockscreen, and applications blur
+  static blur and lockscreen
 - Material GNOME `COLORS.md`, `scripts/apply-theme.py`,
   `gtk-4.0/colors.css`, `gnome-shell/gnome-shell-template.css`
   (SakibShahariar/material-gnome-theme, master @ b8742c7)

@@ -81,8 +81,8 @@ blur=false
 # To try it, set blur=true and add apps to the whitelist instead of
 # using enable-all — enable-all also fades text and icons.
 [org/gnome/shell/extensions/blur-my-shell/applications]
-blur=false
+blur=true
 pipeline='material_gnome_shell'
 opacity=230
 dynamic-opacity=true
-enable-all=false
+enable-all=true
