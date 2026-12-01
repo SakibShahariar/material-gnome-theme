@@ -1,0 +1,238 @@
+#!/usr/bin/env python3
+"""Apply / restore the Material GNOME Blur My Shell preset (DRAFT).
+
+What this does, and why it is a script instead of only a dconf file:
+
+Blur My Shell stores *all* pipelines in one GSettings key,
+`org.gnome.shell.extensions.blur-my-shell pipelines` (type a{sa{sv}}).
+Writing that key wholesale would delete the user's other pipelines and
+the built-in defaults, so this script merges the two Material GNOME
+pipelines into the existing dictionary — the same approach Iridescence
+uses — and leaves every other pipeline and effect untouched.
+
+It then loads the component settings from the bundled
+material-gnome-blur.dconf with `dconf load`.
+
+Before changing anything it saves the previous pipelines value and the
+previous component values to
+  ~/.local/share/material-gnome-blur/state.json
+so `--restore` can put them back. Restoring only touches keys whose
+current value still equals what this script set.
+
+Requires: python3-gi (Gio/GLib) and dconf, on a system where the
+Blur My Shell schema is installed. Not tested on a live GNOME session —
+this is a draft; check `journalctl -f` for Blur My Shell warnings the
+first time you enable it.
+
+Usage:
+    ./apply-blur-preset.py            # merge pipelines + load dconf
+    ./apply-blur-preset.py --restore  # undo both
+    ./apply-blur-preset.py --dry-run  # print the pipelines that would be added
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+try:
+    from gi.repository import Gio, GLib
+except ImportError:
+    print("apply-blur-preset: python3-gi (Gio/GLib) is required", file=sys.stderr)
+    raise SystemExit(1)
+
+SCHEMA = "org.gnome.shell.extensions.blur-my-shell"
+STATE_DIR = Path.home() / ".local/share/material-gnome-blur"
+STATE_FILE = STATE_DIR / "state.json"
+HERE = Path(__file__).resolve().parent
+
+# Colours are the default Material GNOME palette
+# (themes/Material-Gnome.json, the palette the checked-in colors.css
+# files are generated from). To regenerate for another bundled preset,
+# replace these three colours with that preset's tokens:
+#   surface            -> mg_overview_surface
+#   primary            -> mg_overview_accent
+#   surface_container  -> mg_shell_tint
+SURFACE = (0.0824, 0.0784, 0.0471)        # #15140c
+PRIMARY = (0.8235, 0.7882, 0.4471)        # #d2c972
+SURFACE_CONTAINER = (0.1294, 0.1255, 0.0902)  # #212017
+
+
+def effect(type_: str, id_: str, params: dict) -> GLib.Variant:
+    return GLib.Variant(
+        "a{sv}",
+        {
+            "type": GLib.Variant("s", type_),
+            "id": GLib.Variant("s", id_),
+            "params": GLib.Variant("a{sv}", params),
+        },
+    )
+
+
+def d(value: float) -> GLib.Variant:
+    return GLib.Variant("d", value)
+
+
+def i(value: int) -> GLib.Variant:
+    return GLib.Variant("i", value)
+
+
+def pipelines_to_add() -> dict:
+    return {
+        "material_gnome_overview": {
+            "name": GLib.Variant("s", "Material GNOME Overview"),
+            "effects": GLib.Variant(
+                "av",
+                [
+                    effect("dual_kawase_blur", "mg_overview_blur",
+                           {"unscaled_radius": i(30), "brightness": d(0.85)}),
+                    effect("color", "mg_overview_surface",
+                           {"color": GLib.Variant("(dddd)", (*SURFACE, 0.55)),
+                            "blend_mode": i(0)}),
+                    effect("color", "mg_overview_accent",
+                           {"color": GLib.Variant("(dddd)", (*PRIMARY, 0.08)),
+                            "blend_mode": i(0)}),
+                ],
+            ),
+        },
+        "material_gnome_shell": {
+            "name": GLib.Variant("s", "Material GNOME Shell & Popups"),
+            "effects": GLib.Variant(
+                "av",
+                [
+                    effect("dual_kawase_blur", "mg_shell_blur",
+                           {"unscaled_radius": i(45), "brightness": d(0.95)}),
+                    effect("luminosity", "mg_shell_luminosity",
+                           {"saturation_multiplicator": d(1.05)}),
+                    effect("color", "mg_shell_tint",
+                           {"color": GLib.Variant("(dddd)", (*SURFACE_CONTAINER, 0.25)),
+                            "blend_mode": i(0)}),
+                    effect("noise", "mg_shell_noise",
+                           {"noise": d(0.06), "lightness": d(1.0)}),
+                ],
+            ),
+        },
+    }
+
+
+# Component keys set by material-gnome-blur.dconf, for backup/restore.
+COMPONENT_KEYS = {
+    "overview": ["blur", "pipeline", "style-components"],
+    "panel": ["blur", "pipeline", "static-blur", "override-background",
+              "style-panel", "corner-radius", "unblur-in-overview"],
+    "dash-to-dock": ["blur", "pipeline", "static-blur", "override-background",
+                     "style-dash-to-dock", "unblur-in-overview"],
+    "popup": ["blur", "pipeline", "static-blur", "override-background",
+              "preserve-shell-theme", "style-popup", "corner-radius",
+              "menu-corner-radius", "candidate-corner-radius",
+              "quick-settings-corner-radius", "submenu-corner-radius",
+              "calendar-corner-radius", "notification-corner-radius",
+              "osd-corner-radius", "osd-window-corner-radius",
+              "resize-popup-corner-radius", "dialog-corner-radius",
+              "osk-corner-radius"],
+    "appfolder": ["blur", "pipeline", "style-dialogs", "blur-behind-folders"],
+    "screenshot": ["blur", "pipeline"],
+    "window-list": ["blur", "pipeline"],
+    "coverflow-alt-tab": ["blur", "pipeline"],
+    "lockscreen": ["blur"],
+    "applications": ["blur", "pipeline", "opacity", "dynamic-opacity",
+                     "enable-all"],
+}
+
+
+def get_settings(child: str | None = None) -> Gio.Settings:
+    if child:
+        return Gio.Settings.new_with_path(
+            f"{SCHEMA}.{child}", f"/org/gnome/shell/extensions/blur-my-shell/{child}/"
+        )
+    return Gio.Settings.new(SCHEMA)
+
+
+def main() -> int:
+    args = set(sys.argv[1:])
+    additions = pipelines_to_add()
+
+    if "--dry-run" in args:
+        variant = GLib.Variant("a{sa{sv}}", additions)
+        print(variant.print_(True))
+        return 0
+
+    settings = get_settings()
+    if not settings.settings_schema.has_key("pipelines"):
+        print("apply-blur-preset: this Blur My Shell version has no "
+              "`pipelines` key (needs Blur My Shell >= 76)", file=sys.stderr)
+        return 1
+
+    if "--restore" in args:
+        if not STATE_FILE.exists():
+            print("apply-blur-preset: no saved state to restore", file=sys.stderr)
+            return 1
+        state = json.loads(STATE_FILE.read_text())
+        if state.get("pipelines_before") is not None:
+            settings.set_value(
+                "pipelines",
+                GLib.Variant.parse(None, state["pipelines_before"], None, None),
+            )
+        else:
+            settings.reset("pipelines")
+        for child, keys in state.get("components", {}).items():
+            child_settings = get_settings(child)
+            for key, before in keys.items():
+                if before is None:
+                    child_settings.reset(key)
+                else:
+                    child_settings.set_value(
+                        key, GLib.Variant.parse(None, before, None, None)
+                    )
+        STATE_FILE.unlink()
+        print("Restored previous Blur My Shell settings.")
+        return 0
+
+    # Backup, once — re-running apply must not overwrite the original state.
+    if not STATE_FILE.exists():
+        state = {
+            "pipelines_before": settings.get_user_value("pipelines") is not None
+            and settings.get_value("pipelines").print_(True) or None,
+            "components": {},
+        }
+        for child, keys in COMPONENT_KEYS.items():
+            child_settings = get_settings(child)
+            state["components"][child] = {
+                key: (child_settings.get_user_value(key).print_(True)
+                      if child_settings.get_user_value(key) is not None else None)
+                for key in keys
+                if child_settings.settings_schema.has_key(key)
+            }
+        STATE_DIR.mkdir(parents=True, exist_ok=True)
+        STATE_FILE.write_text(json.dumps(state, indent=2))
+
+    # Merge pipelines: keep everything the user already has.
+    current = settings.get_value("pipelines")
+    if current.get_type_string() != "a{sa{sv}}":
+        print("apply-blur-preset: unsupported pipelines format "
+              f"{current.get_type_string()}", file=sys.stderr)
+        return 1
+    merged = current.deep_unpack()
+    for pipeline_id, pipeline in additions.items():
+        merged[pipeline_id] = pipeline
+    if not settings.set_value("pipelines", GLib.Variant("a{sa{sv}}", merged)):
+        print("apply-blur-preset: could not write pipelines", file=sys.stderr)
+        return 1
+
+    # Component settings.
+    dconf_file = HERE / "material-gnome-blur.dconf"
+    subprocess.run(
+        ["dconf", "load", "/org/gnome/shell/extensions/blur-my-shell/"],
+        stdin=dconf_file.open("rb"),
+        check=True,
+    )
+    print("Applied Material GNOME Blur My Shell preset.")
+    print("Pipelines added: material_gnome_overview, material_gnome_shell")
+    print("Undo with: ./apply-blur-preset.py --restore")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

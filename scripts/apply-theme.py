@@ -96,6 +96,10 @@ def main() -> int:
                 ROOT / "gnome-shell/gnome-shell-template.css",
                 ROOT / "gnome-shell/gnome-shell.css",
             ),
+            (
+                ROOT / "gnome-shell/gnome-shell-blur-template.css",
+                ROOT / "gnome-shell/gnome-shell-blur.css",
+            ),
         )
         rendered_outputs = []
         for template_path, output_path in outputs:

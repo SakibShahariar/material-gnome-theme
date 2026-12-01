@@ -1,0 +1,88 @@
+# Material GNOME — Blur My Shell preset (DRAFT)
+# Component settings only. This file deliberately does NOT set the
+# top-level `pipelines` key: in Blur My Shell that key is one dictionary
+# holding *all* pipelines, so loading it from dconf would replace the
+# user's existing pipelines (including the built-in defaults).
+# Add the two Material GNOME pipelines first with apply-blur-preset.py
+# (it merges them in and keeps everything else), then load this file:
+#
+#   ./apply-blur-preset.py
+#   dconf load /org/gnome/shell/extensions/blur-my-shell/ < material-gnome-blur.dconf
+#
+# If a component points at a pipeline that does not exist, Blur My Shell
+# silently falls back to pipeline_default — so the order above matters.
+
+[org/gnome/shell/extensions/blur-my-shell/overview]
+blur=true
+pipeline='material_gnome_overview'
+style-components=3
+
+[org/gnome/shell/extensions/blur-my-shell/panel]
+blur=true
+pipeline='material_gnome_shell'
+static-blur=true
+override-background=false
+style-panel=0
+corner-radius=0
+unblur-in-overview=true
+
+[org/gnome/shell/extensions/blur-my-shell/dash-to-dock]
+blur=true
+pipeline='material_gnome_shell'
+static-blur=true
+override-background=false
+style-dash-to-dock=0
+unblur-in-overview=false
+
+[org/gnome/shell/extensions/blur-my-shell/popup]
+blur=true
+pipeline='material_gnome_shell'
+static-blur=false
+override-background=false
+preserve-shell-theme=true
+style-popup=3
+# Radii matched to gnome-shell/gnome-shell-template.css, NOT the
+# Blur My Shell defaults (quick-settings 36 / calendar 30 there).
+corner-radius=18
+menu-corner-radius=12
+candidate-corner-radius=12
+quick-settings-corner-radius=24
+submenu-corner-radius=24
+calendar-corner-radius=18
+notification-corner-radius=18
+osd-corner-radius=18
+osd-window-corner-radius=18
+resize-popup-corner-radius=12
+dialog-corner-radius=18
+osk-corner-radius=0
+
+[org/gnome/shell/extensions/blur-my-shell/appfolder]
+blur=true
+pipeline='material_gnome_shell'
+style-dialogs=1
+blur-behind-folders=true
+
+[org/gnome/shell/extensions/blur-my-shell/screenshot]
+blur=true
+pipeline='material_gnome_shell'
+
+[org/gnome/shell/extensions/blur-my-shell/window-list]
+blur=true
+pipeline='material_gnome_shell'
+
+[org/gnome/shell/extensions/blur-my-shell/coverflow-alt-tab]
+blur=true
+pipeline='material_gnome_shell'
+
+[org/gnome/shell/extensions/blur-my-shell/lockscreen]
+blur=false
+
+# Applications blur is an OPT-IN, off by default in this preset.
+# To try it, set blur=true and add apps to the whitelist instead of
+# using enable-all — enable-all also fades text and icons.
+[org/gnome/shell/extensions/blur-my-shell/applications]
+blur=false
+pipeline='material_gnome_shell'
+opacity=230
+dynamic-opacity=true
+enable-all=false

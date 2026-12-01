@@ -189,6 +189,21 @@ yay -S material-gnome-manager-git
 
 ---
 
+## 🫧 Blur My Shell Support (Optional)
+
+Material GNOME ships an optional [Blur My Shell](https://github.com/aunetx/blur-my-shell) preset (Blur My Shell ≥ 76) that tints its blur with the theme's Material palette and matches its corner radii to this theme's Shell styling.
+
+Install the translucent Shell variant and apply the preset:
+
+```bash
+./install.sh --blur
+./blur-my-shell/apply-blur-preset.py
+```
+
+Undo it with `./blur-my-shell/apply-blur-preset.py --restore` and a regular `./install.sh`. See [blur-my-shell/README.md](blur-my-shell/README.md) for how it works and its testing status.
+
+---
+
 ## 📦 Flatpak Application Support
 
 Flatpak applications run in isolated sandboxes and cannot access your local theme directories by default. Instead of forcing the theme with an environment variable, grant the sandbox read-only access to your theme configs and folders so apps resolve the theme the normal way:
