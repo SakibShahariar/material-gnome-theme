@@ -268,10 +268,17 @@ def main() -> int:
         print("apply-blur-preset: unsupported pipelines format "
               f"{current.get_type_string()}", file=sys.stderr)
         return 1
-    merged = current.unpack()
+    # Merge at the Variant level. unpack() cannot be used here: it also
+    # unwraps the inner 'v' values of the existing pipelines to plain
+    # Python objects, and the Variant constructor then refuses them
+    # ("Expected GLib.Variant, but got str"). Copy the existing entries
+    # as Variants and append ours.
+    builder = GLib.VariantBuilder(GLib.VariantType.new("a{sa{sv}}"))
+    for idx in range(current.n_children()):
+        builder.add_value(current.get_child_value(idx))
     for pipeline_id, pipeline in additions.items():
-        merged[pipeline_id] = pipeline
-    if not settings.set_value("pipelines", GLib.Variant("a{sa{sv}}", merged)):
+        builder.add_value(GLib.Variant("{sa{sv}}", (pipeline_id, pipeline)))
+    if not settings.set_value("pipelines", builder.end()):
         print("apply-blur-preset: could not write pipelines", file=sys.stderr)
         return 1
 
