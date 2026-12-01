@@ -268,7 +268,7 @@ def main() -> int:
         print("apply-blur-preset: unsupported pipelines format "
               f"{current.get_type_string()}", file=sys.stderr)
         return 1
-    merged = current.deep_unpack()
+    merged = current.unpack()
     for pipeline_id, pipeline in additions.items():
         merged[pipeline_id] = pipeline
     if not settings.set_value("pipelines", GLib.Variant("a{sa{sv}}", merged)):
