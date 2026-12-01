@@ -142,12 +142,59 @@ COMPONENT_KEYS = {
 }
 
 
+_schema_source: Gio.SettingsSchemaSource | None = None
+
+
+def schema_source() -> Gio.SettingsSchemaSource | None:
+    """Default schema source, extended with the extension's own folder.
+
+    Extensions installed from extensions.gnome.org keep their compiled
+    schema inside the extension folder (``<ext>/schemas/gschemas.compiled``),
+    which is NOT on the default GSettings schema path. Gio.Settings.new()
+    then aborts with "Settings schema ... is not installed" even though
+    Blur My Shell is installed and working — GNOME Shell loads that
+    folder itself. Mirror that lookup here.
+    """
+    global _schema_source
+    if _schema_source is not None:
+        return _schema_source
+    source = Gio.SettingsSchemaSource.get_default()
+    if source is not None and source.lookup(SCHEMA, True) is not None:
+        _schema_source = source
+        return source
+    roots = [
+        Path.home() / ".local/share/gnome-shell/extensions",
+        Path("/usr/share/gnome-shell/extensions"),
+        Path("/usr/local/share/gnome-shell/extensions"),
+    ]
+    for root in roots:
+        if not root.is_dir():
+            continue
+        for ext in sorted(root.glob("blur-my-shell@*")):
+            schemas_dir = ext / "schemas"
+            if (schemas_dir / "gschemas.compiled").exists():
+                extended = Gio.SettingsSchemaSource.new_from_directory(
+                    str(schemas_dir), source, False
+                )
+                if extended.lookup(SCHEMA, True) is not None:
+                    _schema_source = extended
+                    return extended
+    return source
+
+
+def lookup_schema(schema_id: str) -> Gio.SettingsSchema | None:
+    source = schema_source()
+    return None if source is None else source.lookup(schema_id, True)
+
+
 def get_settings(child: str | None = None) -> Gio.Settings:
     if child:
-        return Gio.Settings.new_with_path(
-            f"{SCHEMA}.{child}", f"/org/gnome/shell/extensions/blur-my-shell/{child}/"
+        return Gio.Settings.new_full(
+            lookup_schema(f"{SCHEMA}.{child}"),
+            None,
+            f"/org/gnome/shell/extensions/blur-my-shell/{child}/",
         )
-    return Gio.Settings.new(SCHEMA)
+    return Gio.Settings.new_full(lookup_schema(SCHEMA), None, None)
 
 
 def main() -> int:
@@ -159,12 +206,11 @@ def main() -> int:
         print(variant.print_(True))
         return 0
 
-    source = Gio.SettingsSchemaSource.get_default()
-    if source is None or source.lookup(SCHEMA, True) is None:
-        print("apply-blur-preset: Blur My Shell is not installed (settings "
-              "schema 'org.gnome.shell.extensions.blur-my-shell' not found). "
-              "Install and enable Blur My Shell >= 76 first, then re-run.",
-              file=sys.stderr)
+    if lookup_schema(SCHEMA) is None:
+        print("apply-blur-preset: Blur My Shell's settings schema was not "
+              "found in the system schemas or in any blur-my-shell@* "
+              "extension folder. Install Blur My Shell >= 76 (check it "
+              "appears in Extension Manager), then re-run.", file=sys.stderr)
         return 1
 
     settings = get_settings()
