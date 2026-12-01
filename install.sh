@@ -101,5 +101,5 @@ if ((flatpak_support)); then
 fi
 if ((blur_support)); then
   printf 'Blur My Shell variant of the Shell theme installed.\n'
-  printf 'Now apply the matching preset: %s\n' "$script_dir/blur-my-shell/apply-blur-preset.py"
+  printf 'Now apply the matching preset: python3 %s\n' "$script_dir/blur-my-shell/apply-blur-preset.py"
 fi

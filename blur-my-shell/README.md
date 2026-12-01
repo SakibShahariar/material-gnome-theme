@@ -104,11 +104,11 @@ Iridescence uses.
 
 ```sh
 # Blur My Shell >= 76 installed and enabled, Material GNOME applied
-./apply-blur-preset.py --dry-run   # inspect the pipelines first
-./apply-blur-preset.py             # merge pipelines + load dconf
+python3 ./apply-blur-preset.py --dry-run   # inspect the pipelines first
+python3 ./apply-blur-preset.py    # merge pipelines + load dconf
 # plus the translucent surfaces: apply the blur variant of the Shell
 # theme (see "The CSS half") — without it, popups stay opaque
-./apply-blur-preset.py --restore   # undo
+python3 ./apply-blur-preset.py --restore   # undo
 ```
 
 ## Live-testing checklist (before this leaves draft)

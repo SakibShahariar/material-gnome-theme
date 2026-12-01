@@ -196,11 +196,11 @@ Material GNOME ships an optional [Blur My Shell](https://github.com/aunetx/blur-
 Install the translucent Shell variant and apply the preset:
 
 ```bash
-./install.sh --blur
-./blur-my-shell/apply-blur-preset.py
+bash install.sh --blur
+python3 blur-my-shell/apply-blur-preset.py
 ```
 
-Undo it with `./blur-my-shell/apply-blur-preset.py --restore` and a regular `./install.sh`. See [blur-my-shell/README.md](blur-my-shell/README.md) for how it works and its testing status.
+Undo it with `python3 blur-my-shell/apply-blur-preset.py --restore` and a regular `./install.sh`. See [blur-my-shell/README.md](blur-my-shell/README.md) for how it works and its testing status.
 
 ---
 
