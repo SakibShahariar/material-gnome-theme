@@ -159,6 +159,14 @@ def main() -> int:
         print(variant.print_(True))
         return 0
 
+    source = Gio.SettingsSchemaSource.get_default()
+    if source is None or source.lookup(SCHEMA, True) is None:
+        print("apply-blur-preset: Blur My Shell is not installed (settings "
+              "schema 'org.gnome.shell.extensions.blur-my-shell' not found). "
+              "Install and enable Blur My Shell >= 76 first, then re-run.",
+              file=sys.stderr)
+        return 1
+
     settings = get_settings()
     if not settings.settings_schema.has_key("pipelines"):
         print("apply-blur-preset: this Blur My Shell version has no "
