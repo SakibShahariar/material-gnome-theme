@@ -48,15 +48,12 @@ STATE_DIR = Path.home() / ".local/share/material-gnome-blur"
 STATE_FILE = STATE_DIR / "state.json"
 HERE = Path(__file__).resolve().parent
 
-# Colours are the default Material GNOME palette
-# (themes/Material-Gnome.json, the palette the checked-in colors.css
-# files are generated from). To regenerate for another bundled preset,
-# replace these three colours with that preset's tokens:
-#   surface            -> mg_overview_surface
-#   primary            -> mg_overview_accent
-#   surface_container  -> mg_shell_tint
-SURFACE = (0.0824, 0.0784, 0.0471)        # #15140c
-PRIMARY = (0.8235, 0.7882, 0.4471)        # #d2c972
+# Material GNOME's checked-in dark palette. These values are deliberately
+# restrained: the companion Shell CSS supplies the translucent Material
+# surfaces, so the pipeline only grades the blurred backdrop instead of
+# painting a second opaque-looking surface over it.
+SURFACE = (0.0824, 0.0784, 0.0471)          # #15140c
+PRIMARY = (0.8235, 0.7882, 0.4471)          # #d2c972
 SURFACE_CONTAINER = (0.1294, 0.1255, 0.0902)  # #212017
 
 
@@ -80,6 +77,12 @@ def i(value: int) -> GLib.Variant:
 
 
 def pipelines_to_add() -> dict:
+    """Build Material GNOME pipelines using Blur My Shell's native effects.
+
+    Effect order matters: blur first, then the low-opacity Material tint,
+    then the tiny primary wash. The theme's translucent Shell CSS provides
+    the actual surface opacity and keeps text contrast under theme control.
+    """
     return {
         "material_gnome_overview": {
             "name": GLib.Variant("s", "Material GNOME Overview"),
@@ -87,35 +90,37 @@ def pipelines_to_add() -> dict:
                 "av",
                 [
                     effect("dual_kawase_blur", "mg_overview_blur",
-                           {"unscaled_radius": i(30), "brightness": d(0.85)}),
+                           {"unscaled_radius": i(36), "brightness": d(0.62)}),
                     effect("color", "mg_overview_surface",
-                           {"color": GLib.Variant("(dddd)", (*SURFACE, 0.55)),
+                           {"color": GLib.Variant("(dddd)", (*SURFACE, 0.36)),
                             "blend_mode": i(0)}),
                     effect("color", "mg_overview_accent",
-                           {"color": GLib.Variant("(dddd)", (*PRIMARY, 0.08)),
+                           {"color": GLib.Variant("(dddd)", (*PRIMARY, 0.035)),
                             "blend_mode": i(0)}),
                 ],
             ),
         },
         "material_gnome_shell": {
-            "name": GLib.Variant("s", "Material GNOME Shell & Popups"),
+            "name": GLib.Variant("s", "Material GNOME Frosted Surfaces"),
             "effects": GLib.Variant(
                 "av",
                 [
                     effect("dual_kawase_blur", "mg_shell_blur",
-                           {"unscaled_radius": i(45), "brightness": d(0.95)}),
+                           {"unscaled_radius": i(30), "brightness": d(0.72)}),
                     effect("luminosity", "mg_shell_luminosity",
-                           {"saturation_multiplicator": d(1.05)}),
+                           {"saturation_multiplicator": d(1.02)}),
                     effect("color", "mg_shell_tint",
-                           {"color": GLib.Variant("(dddd)", (*SURFACE_CONTAINER, 0.25)),
+                           {"color": GLib.Variant("(dddd)", (*SURFACE_CONTAINER, 0.22)),
+                            "blend_mode": i(0)}),
+                    effect("color", "mg_shell_accent",
+                           {"color": GLib.Variant("(dddd)", (*PRIMARY, 0.025)),
                             "blend_mode": i(0)}),
                     effect("noise", "mg_shell_noise",
-                           {"noise": d(0.06), "lightness": d(1.0)}),
+                           {"noise": d(0.025), "lightness": d(0.5)}),
                 ],
             ),
         },
     }
-
 
 # Component keys set by material-gnome-blur.dconf, for backup/restore.
 COMPONENT_KEYS = {
