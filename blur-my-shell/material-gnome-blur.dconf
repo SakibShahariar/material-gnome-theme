@@ -77,9 +77,8 @@ pipeline='material_gnome_shell'
 [org/gnome/shell/extensions/blur-my-shell/lockscreen]
 blur=false
 
-# Dynamic application blur is enabled in whitelist mode. The existing
-# whitelist is intentionally not written here, so users keep their selected
-# apps; add GTK apps in Blur My Shell Preferences → Applications.
+# Dynamic application blur is enabled in whitelist mode. The application whitelist is merged by apply-blur-preset.py, preserving user
+# selections while adding a small starter set of common GNOME GTK apps.
 # Focused windows stay opaque; other selected windows use 230/255 opacity.
 # Fullscreen windows and overview thumbnails are left unblurred.
 [org/gnome/shell/extensions/blur-my-shell/applications]
