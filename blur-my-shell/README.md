@@ -23,7 +23,7 @@ still need live-session validation.
 
 ## The two pipelines
 
-Blur My Shell ≥ 76 stores pipelines in the `pipelines` key
+Blur My Shell ≥ 78 stores pipelines in the `pipelines` key
 (`a{sa{sv}}`) of `org.gnome.shell.extensions.blur-my-shell`; each
 component then names one pipeline id. Format reference:
 `docs/pipelines.md` in aunetx/blur-my-shell.
@@ -99,7 +99,7 @@ Iridescence uses.
 ## Try it
 
 ```sh
-# Blur My Shell >= 76 installed and enabled, Material GNOME applied
+# Blur My Shell >= 78 installed and enabled, Material GNOME applied
 python3 ./apply-blur-preset.py --dry-run   # inspect the pipelines first
 python3 ./apply-blur-preset.py    # merge pipelines + load dconf
 # plus the translucent surfaces: apply the blur variant of the Shell
@@ -117,7 +117,9 @@ python3 ./apply-blur-preset.py --restore   # undo
 - [ ] Bright wallpaper + light preset: this draft is generated from
       the dark default palette; light palettes need their own
       brightness/alpha pass (regenerate from the light `themes/*.json`)
-- [ ] Performance: dynamic popup blur at fractional scaling /
+- [ ] Application blur: test selected GTK3/GTK4 windows and their menus,
+      focused/unfocused opacity, fullscreen exclusions and multi-monitor use
+- [ ] Performance: dynamic popup and application blur at fractional scaling /
       multi-monitor; panel static blur artefacts on wallpaper change
 - [ ] Restore: `--restore` returns Blur My Shell to the exact
       previous pipelines and component values
