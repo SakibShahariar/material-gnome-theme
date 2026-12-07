@@ -16,8 +16,9 @@ material-gnome-blur.dconf with `dconf load`.
 Before changing anything it saves the previous pipelines value and the
 previous component values to
   ~/.local/share/material-gnome-blur/state.json
-so `--restore` can put them back. Restoring only touches keys whose
-current value still equals what this script set.
+so `--restore` can put the saved settings back. Restore is a snapshot
+rollback: changes made to Blur My Shell after applying this preset may
+also be reverted.
 
 Requires: python3-gi (Gio/GLib) and dconf, on a system where the
 Blur My Shell schema is installed. Not tested on a live GNOME session —
@@ -274,13 +275,16 @@ def main() -> int:
               f"{current.get_type_string()}", file=sys.stderr)
         return 1
     # Merge at the Variant level. unpack() cannot be used here: it also
-    # unwraps the inner 'v' values of the existing pipelines to plain
-    # Python objects, and the Variant constructor then refuses them
-    # ("Expected GLib.Variant, but got str"). Copy the existing entries
-    # as Variants and append ours.
+    # unwraps the inner 'v' values of existing pipelines to plain Python
+    # objects. Keep every unrelated entry as-is, but replace our own IDs
+    # so re-applying the preset never creates duplicate dictionary keys.
     builder = GLib.VariantBuilder(GLib.VariantType.new("a{sa{sv}}"))
+    replaced_ids = set(additions)
     for idx in range(current.n_children()):
-        builder.add_value(current.get_child_value(idx))
+        entry = current.get_child_value(idx)
+        existing_id = entry.get_child_value(0).get_string()
+        if existing_id not in replaced_ids:
+            builder.add_value(entry)
     for pipeline_id, pipeline in additions.items():
         builder.add_value(GLib.Variant("{sa{sv}}", (pipeline_id, pipeline)))
     if not settings.set_value("pipelines", builder.end()):
