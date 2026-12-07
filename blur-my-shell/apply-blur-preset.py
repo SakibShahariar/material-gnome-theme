@@ -228,7 +228,7 @@ def main() -> int:
     if lookup_schema(SCHEMA) is None:
         print("apply-blur-preset: Blur My Shell's settings schema was not "
               "found in the system schemas or in any blur-my-shell@* "
-              "extension folder. Install Blur My Shell >= 76 (check it "
+              "extension folder. Install Blur My Shell >= 78 (check it "
               "appears in Extension Manager), then re-run.", file=sys.stderr)
         return 1
 
