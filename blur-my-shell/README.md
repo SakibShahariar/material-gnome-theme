@@ -1,15 +1,14 @@
 # Material GNOME — Blur My Shell preset (DRAFT)
 
-A Blur My Shell preset designed for Material GNOME, modelled on how
-Iridescence integrates with Blur My Shell, but as a **static preset +
-companion CSS** instead of a runtime extension — because Material GNOME
-is a static theme generated from a palette (`COLORS.md`,
-`scripts/apply-theme.py`), and a preset is all it needs to ship.
+A Blur My Shell preset designed for Material GNOME, A native Blur My Shell pipeline and matching Material GNOME Shell variant.
+The effect stack is designed around Material GNOME's own surface hierarchy,
+muted olive primary colour, rounded popup geometry and translucent Shell CSS.
 
 **Status: draft. Nothing here has been run in a live GNOME session.**
-Values are checked against the current Blur My Shell schema
-(settings-version 4, Blur My Shell ≥ 76) and against Material GNOME's
-own template, but blur, radii and contrast need visual validation.
+The effect names, parameter names, value types and pipeline structure are
+checked against Blur My Shell's own pipeline documentation, schema and
+source. Rendering, contrast over varied wallpapers and performance still
+need live-session validation.
 
 ## Files
 
@@ -28,25 +27,25 @@ component then names one pipeline id. Format reference:
 `docs/pipelines.md` in aunetx/blur-my-shell.
 
 ### `material_gnome_overview` — for the Overview
-1. `dual_kawase_blur` — radius 30, brightness 0.85
-2. `color` — **surface** `#15140c` at alpha 0.55, normal blend
-3. `color` — **primary** `#d2c972` at alpha 0.08, normal blend
+1. `dual_kawase_blur` — radius 36, brightness 0.62
+2. `color` — **surface** `#15140c` at alpha 0.36, normal blend
+3. `color` — **primary** `#d2c972` at alpha 0.035, normal blend
 
-Overview blur is static in Blur My Shell, so this pipeline is cheap.
-The two colour effects follow Iridescence's base + accent pattern:
-the base makes the overview read as the theme's surface instead of
-generic blurred wallpaper, the accent is a faint Material tint.
+The overview gets the deeper treatment: it should feel like a Material
+surface while still allowing the wallpaper to show through. The low
+primary alpha adds a quiet olive cast without turning the blur yellow.
 
-### `material_gnome_shell` — for panel, popups, dock, folders, switchers
-1. `dual_kawase_blur` — radius 45, brightness 0.95
-2. `luminosity` — saturation ×1.05
-3. `color` — **surface_container** `#212017` at alpha 0.25, normal blend
-4. `noise` — 0.06, lightness 1.0 (only to break up banding)
+### `material_gnome_shell` — for panel, popups, dock and switchers
+1. `dual_kawase_blur` — radius 30, brightness 0.72
+2. `luminosity` — saturation ×1.02
+3. `color` — **surface_container** `#212017` at alpha 0.22, normal blend
+4. `color` — **primary** `#d2c972` at alpha 0.025, normal blend
+5. `noise` — 0.025, lightness 0.5
 
-Deliberately **not** Iridescence's radius 100: that is the maximum
-value, costs the most GPU, and on small surfaces (menus, Quick
-Settings) 45 already reads as frosted glass. Tune in one place —
-`preset.json` — if live testing disagrees.
+This stack is intentionally restrained. The companion Shell CSS already
+paints translucent Material surfaces, so the pipeline only grades the
+captured backdrop. A strong second surface overlay would make the result
+muddy and hide wallpaper detail.
 
 ## Component choices that matter
 
