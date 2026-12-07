@@ -7,9 +7,9 @@
       "style-dialogs": 1
     },
     "applications": {
-      "blur": true,
+      "blur": false,
       "dynamic-opacity": true,
-      "enable-all": true,
+      "enable-all": false,
       "opacity": 230,
       "pipeline": "material_gnome_shell"
     },
@@ -74,7 +74,7 @@
     "surface_container_high": "#2c2a21",
     "primary": "#d2c972"
   },
-  "palette_source": "Same semantic tokens as COLORS.md / scripts/apply-theme.py. Colours below are token references, so this preset can be regenerated from any themes/*.json preset the same way colors.css is.",
+  "palette_source": "Checked-in Material GNOME dark palette values used by the generated GNOME Shell theme. The current helper uses these default values; automatic Matugen/custom-preset palette extraction remains a separate integration task.",
   "pipelines": [
     {
       "id": "material_gnome_overview",
@@ -205,6 +205,6 @@
   "status": "draft, pipeline format checked against Blur My Shell source; live GNOME rendering not yet tested",
   "target": {
     "blur_my_shell": ">= 76 (pipelines use dual_kawase_blur; settings-version 4 schema checked)",
-    "material_gnome": "default palette, themes/Material-Gnome.json (the palette the checked-in colors.css files are generated from)"
+    "material_gnome": "checked-in dark GNOME Shell palette (#15140c surface, #212017 surface_container, #d2c972 primary)"
   }
 }
