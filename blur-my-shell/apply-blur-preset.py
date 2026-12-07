@@ -143,8 +143,10 @@ COMPONENT_KEYS = {
     "window-list": ["blur", "pipeline"],
     "coverflow-alt-tab": ["blur", "pipeline"],
     "lockscreen": ["blur"],
-    "applications": ["blur", "pipeline", "opacity", "dynamic-opacity",
-                     "enable-all"],
+    "applications": ["blur", "pipeline", "static-blur", "opacity",
+                     "dynamic-opacity", "blur-on-overview",
+                     "unblur-when-fullscreen", "blur-menus",
+                     "menu-corner-radius", "enable-all"],
 }
 
 
@@ -223,6 +225,13 @@ def main() -> int:
     if not lookup_schema(SCHEMA).has_key("pipelines"):
         print("apply-blur-preset: this Blur My Shell version has no "
               "`pipelines` key (needs Blur My Shell >= 76)", file=sys.stderr)
+        return 1
+
+    applications_schema = lookup_schema(f"{SCHEMA}.applications")
+    if (applications_schema is None
+            or not applications_schema.has_key("blur-menus")):
+        print("apply-blur-preset: application-menu blur requires "
+              "Blur My Shell >= 78", file=sys.stderr)
         return 1
 
     if "--restore" in args:
