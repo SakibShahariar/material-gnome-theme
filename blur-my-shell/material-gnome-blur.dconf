@@ -79,14 +79,14 @@ blur=false
 
 # Dynamic application blur is enabled in whitelist mode. The application whitelist is merged by apply-blur-preset.py, preserving user
 # selections while adding a small starter set of common GNOME GTK apps.
-# Focused windows stay opaque; other selected windows use 230/255 opacity.
+# Selected windows use 230/255 opacity so the dynamic blur remains visible.
 # Fullscreen windows and overview thumbnails are left unblurred.
 [org/gnome/shell/extensions/blur-my-shell/applications]
 blur=true
 pipeline='material_gnome_shell'
 static-blur=false
 opacity=230
-dynamic-opacity=true
+dynamic-opacity=false
 blur-on-overview=false
 unblur-when-fullscreen=true
 blur-menus=true
