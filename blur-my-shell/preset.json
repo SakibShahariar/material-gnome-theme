@@ -7,11 +7,16 @@
       "style-dialogs": 1
     },
     "applications": {
-      "blur": false,
-      "dynamic-opacity": true,
-      "enable-all": false,
+      "blur": true,
+      "static-blur": false,
+      "pipeline": "material_gnome_shell",
       "opacity": 230,
-      "pipeline": "material_gnome_shell"
+      "dynamic-opacity": true,
+      "blur-on-overview": false,
+      "unblur-when-fullscreen": true,
+      "blur-menus": true,
+      "menu-corner-radius": 12,
+      "enable-all": false
     },
     "coverflow-alt-tab": {
       "blur": true,
@@ -63,9 +68,9 @@
     "Blur is applied first, followed by restrained Material surface and primary colour grading. The companion translucent Shell CSS supplies surface opacity; the pipeline must not duplicate it with a heavy tint.",
     "Overview uses a deeper, softer surface wash; shell surfaces use a lighter tint so wallpaper and windows remain perceptible through the glass.",
     "Panel and dock use static blur for lower cost. Popups use dynamic blur so they sample the content behind them.",
-    "Application blur is disabled by default. If enabled, configure an explicit application whitelist instead of enable-all, which can fade text and icons.",
     "Lockscreen blur is disabled because GNOME already blurs the lockscreen wallpaper.",
-    "Panel corner-radius remains 0 because Material GNOME panel geometry is controlled by the selected layout."
+    "Panel corner-radius remains 0 because Material GNOME panel geometry is controlled by the selected layout.",
+    "Application windows use dynamic blur, with application-menu blur enabled. The preset preserves the user's existing application whitelist and never enables blur-all; add GTK apps in Blur My Shell Preferences. Focused windows remain opaque, and fullscreen windows are unblurred."
   ],
   "name": "Material GNOME — Blur My Shell preset (DRAFT)",
   "palette_default_dark": {
