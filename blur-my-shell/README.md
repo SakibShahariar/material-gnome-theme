@@ -110,7 +110,8 @@ python3 ./apply-blur-preset.py --restore   # undo
 ## Live-testing checklist (before this leaves draft)
 
 - [ ] GNOME 49 / 50 / 51, Wayland: panel (each layout!), dock,
-      Quick Settings, calendar, notifications, app folders, screenshot UI
+      Quick Settings, calendar, notifications, app folders, screenshot UI,
+      GTK3/GTK4 application windows and their menus
 - [ ] Radii: no square blur corners poking out behind rounded popups
 - [ ] Contrast: Quick Settings and menus over a bright wallpaper —
       repo policy is 4.5:1 for core token pairs
