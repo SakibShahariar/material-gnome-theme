@@ -49,6 +49,17 @@ STATE_DIR = Path.home() / ".local/share/material-gnome-blur"
 STATE_FILE = STATE_DIR / "state.json"
 HERE = Path(__file__).resolve().parent
 
+# A small starter set of common GNOME GTK applications. These are merged
+# into the user's whitelist rather than replacing their own selections.
+DEFAULT_APPLICATIONS = (
+    "org.gnome.Nautilus",
+    "org.gnome.Settings",
+    "org.gnome.TextEditor",
+    "org.gnome.Calculator",
+    "org.gnome.Calendar",
+    "org.gnome.Software",
+)
+
 # Material GNOME's checked-in dark palette. These values are deliberately
 # restrained: the companion Shell CSS supplies the translucent Material
 # surfaces, so the pipeline only grades the blurred backdrop instead of
@@ -146,7 +157,7 @@ COMPONENT_KEYS = {
     "applications": ["blur", "pipeline", "static-blur", "opacity",
                      "dynamic-opacity", "blur-on-overview",
                      "unblur-when-fullscreen", "blur-menus",
-                     "menu-corner-radius", "enable-all"],
+                     "menu-corner-radius", "enable-all", "whitelist"],
 }
 
 
@@ -229,7 +240,8 @@ def main() -> int:
 
     applications_schema = lookup_schema(f"{SCHEMA}.applications")
     if (applications_schema is None
-            or not applications_schema.has_key("blur-menus")):
+            or not applications_schema.has_key("blur-menus")
+            or not applications_schema.has_key("whitelist")):
         print("apply-blur-preset: application-menu blur requires "
               "Blur My Shell >= 78", file=sys.stderr)
         return 1
@@ -307,6 +319,17 @@ def main() -> int:
         stdin=dconf_file.open("rb"),
         check=True,
     )
+
+    # Add a useful GTK starter set without discarding apps the user already
+    # selected in Blur My Shell preferences.
+    applications = get_settings("applications")
+    current_whitelist = applications.get_strv("whitelist")
+    merged_whitelist = list(dict.fromkeys(
+        [*current_whitelist, *DEFAULT_APPLICATIONS]
+    ))
+    if merged_whitelist != current_whitelist:
+        applications.set_strv("whitelist", merged_whitelist)
+
     print("Applied Material GNOME Blur My Shell preset.")
     print("Pipelines added: material_gnome_overview, material_gnome_shell")
     print("Undo with: ./apply-blur-preset.py --restore")
