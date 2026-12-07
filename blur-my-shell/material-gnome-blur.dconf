@@ -77,11 +77,19 @@ pipeline='material_gnome_shell'
 [org/gnome/shell/extensions/blur-my-shell/lockscreen]
 blur=false
 
-# Application blur is deliberately disabled. If enabled later, use an
-# explicit whitelist; enable-all can fade application text and icons.
+# Dynamic application blur is enabled in whitelist mode. The existing
+# whitelist is intentionally not written here, so users keep their selected
+# apps; add GTK apps in Blur My Shell Preferences → Applications.
+# Focused windows stay opaque; other selected windows use 230/255 opacity.
+# Fullscreen windows and overview thumbnails are left unblurred.
 [org/gnome/shell/extensions/blur-my-shell/applications]
-blur=false
+blur=true
 pipeline='material_gnome_shell'
+static-blur=false
 opacity=230
 dynamic-opacity=true
+blur-on-overview=false
+unblur-when-fullscreen=true
+blur-menus=true
+menu-corner-radius=12
 enable-all=false
