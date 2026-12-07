@@ -191,7 +191,7 @@ yay -S material-gnome-manager-git
 
 ## 🫧 Blur My Shell Support (Optional)
 
-Material GNOME ships an optional [Blur My Shell](https://github.com/aunetx/blur-my-shell) preset (Blur My Shell ≥ 76) that tints its blur with the theme's Material palette and matches its corner radii to this theme's Shell styling.
+Material GNOME ships an optional [Blur My Shell](https://github.com/aunetx/blur-my-shell) preset (Blur My Shell ≥ 78) that tints its blur with the theme's Material palette and matches its corner radii to this theme's Shell styling.
 
 Install the translucent Shell variant and apply the preset:
 
