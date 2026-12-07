@@ -16,7 +16,15 @@
       "unblur-when-fullscreen": true,
       "blur-menus": true,
       "menu-corner-radius": 12,
-      "enable-all": false
+      "enable-all": false,
+      "whitelist": [
+        "org.gnome.Nautilus",
+        "org.gnome.Settings",
+        "org.gnome.TextEditor",
+        "org.gnome.Calculator",
+        "org.gnome.Calendar",
+        "org.gnome.Software"
+      ]
     },
     "coverflow-alt-tab": {
       "blur": true,
@@ -70,7 +78,7 @@
     "Panel and dock use static blur for lower cost. Popups use dynamic blur so they sample the content behind them.",
     "Lockscreen blur is disabled because GNOME already blurs the lockscreen wallpaper.",
     "Panel corner-radius remains 0 because Material GNOME panel geometry is controlled by the selected layout.",
-    "Application windows use dynamic blur, with application-menu blur enabled. The preset preserves the user's existing application whitelist and never enables blur-all; add GTK apps in Blur My Shell Preferences. Focused windows remain opaque, and fullscreen windows are unblurred."
+    "Application windows use dynamic blur, with a starter whitelist of common GNOME GTK apps. The helper merges these entries with the user's existing whitelist rather than replacing it; add or remove apps in Blur My Shell Preferences. Focused windows remain opaque, and fullscreen windows are unblurred."
   ],
   "name": "Material GNOME — Blur My Shell preset (DRAFT)",
   "palette_default_dark": {
@@ -135,7 +143,8 @@
         "appfolder",
         "screenshot",
         "window-list",
-        "coverflow-alt-tab"
+        "coverflow-alt-tab",
+        "applications"
       ],
       "notes": "A lighter shared treatment for panel, dock and popups: blur → subtle saturation correction → Material surface tint → faint primary wash → very fine noise. The companion CSS controls the visible surface opacity.",
       "effects": [
