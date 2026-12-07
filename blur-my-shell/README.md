@@ -69,8 +69,18 @@ muddy and hide wallpaper detail.
 - **Panel + dock: static blur.** Cheaper, and Blur My Shell itself
   recommends static blur to avoid panel artefacts. **Popups: dynamic**,
   because they open over applications, not just wallpaper.
-- **Applications blur: off, `enable-all: false`.** Opt-in only, via
-  the whitelist. Blurring every app also fades its text and icons.
+- **Application windows: dynamic blur, whitelist mode.** The preset enables
+  application and application-menu blur, with `enable-all=false`. The helper
+  adds a starter whitelist of Nautilus, Settings, Text Editor, Calculator,
+  Calendar and GNOME Software while preserving existing selections. Add or
+  remove apps in Blur My Shell Preferences → Applications. This avoids
+  unexpectedly blurring terminals, browsers, video players or every window.
+  Selected windows use 230/255 opacity so the blur is visible; fullscreen
+  windows and overview thumbnails are not blurred.
+- **Application menus: enabled.** Blur My Shell 78 added application-menu
+  blur; the preset uses the Material Shell pipeline and a 12px menu radius.
+  Menu blur is most reliable for native Wayland applications; Xwayland and
+  X11 application menus may not be supported.
 - **Lockscreen blur: off.** GNOME already blurs the lockscreen
   wallpaper; stacking both looks wrong. (Iridescence does the same.)
 
