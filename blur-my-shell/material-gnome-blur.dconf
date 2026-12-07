@@ -77,12 +77,11 @@ pipeline='material_gnome_shell'
 [org/gnome/shell/extensions/blur-my-shell/lockscreen]
 blur=false
 
-# Applications blur is an OPT-IN, off by default in this preset.
-# To try it, set blur=true and add apps to the whitelist instead of
-# using enable-all — enable-all also fades text and icons.
+# Application blur is deliberately disabled. If enabled later, use an
+# explicit whitelist; enable-all can fade application text and icons.
 [org/gnome/shell/extensions/blur-my-shell/applications]
-blur=true
+blur=false
 pipeline='material_gnome_shell'
 opacity=230
 dynamic-opacity=true
-enable-all=true
+enable-all=false
