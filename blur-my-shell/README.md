@@ -1,23 +1,25 @@
 # Material GNOME — Blur My Shell preset (DRAFT)
 
-A Blur My Shell preset designed for Material GNOME, A native Blur My Shell pipeline and matching Material GNOME Shell variant.
+A native Blur My Shell pipeline and matching Material GNOME Shell variant.
 The effect stack is designed around Material GNOME's own surface hierarchy,
 muted olive primary colour, rounded popup geometry and translucent Shell CSS.
 
 **Status: draft. Nothing here has been run in a live GNOME session.**
 The effect names, parameter names, value types and pipeline structure are
 checked against Blur My Shell's own pipeline documentation, schema and
-source. Rendering, contrast over varied wallpapers and performance still
-need live-session validation.
+source. The helper currently uses the repository's checked-in default dark
+palette; automatic regeneration from arbitrary Matugen palettes is not yet
+implemented. Rendering, contrast over varied wallpapers and performance
+still need live-session validation.
 
 ## Files
 
 | File | What it is |
 |---|---|
-| `preset.json` | Machine-readable spec. Colours are Material token names, so a future `apply-theme.py` step can regenerate the preset from any `themes/*.json`, exactly like `colors.css`. |
+| `preset.json` | Machine-readable description of the two pipelines, their native Blur My Shell effects, and the default Material palette. |
 | `apply-blur-preset.py` | Merges the two pipelines into Blur My Shell's GSettings **without replacing existing pipelines**, backs up previous settings, loads the dconf file, `--restore` undoes it, `--dry-run` prints the pipeline variant. |
 | `material-gnome-blur.dconf` | Component settings only (panel, popup, overview, dock, …). Deliberately has no `pipelines` key — see below. |
-| `gnome-shell-blur-overrides.css` | Companion CSS that makes the blurred surfaces translucent. **The preset alone is not enough** — see "The CSS half". |
+| `../gnome-shell/gnome-shell-blur-template.css` | Palette-rendered Shell stylesheet variant with translucent Material surfaces. **The pipeline alone is not enough** — see "The CSS half". |
 
 ## The two pipelines
 
@@ -75,17 +77,12 @@ muddy and hide wallpaper detail.
 ## The CSS half (required)
 
 With `override-background: false`, an opaque theme surface hides the
-blur underneath it. Stock Material GNOME paints popups, Quick
-Settings, dialogs and the dash with opaque `surface_container` /
-`surface_container_high`, so the preset must ship with translucent
-versions of just those surfaces — `gnome-shell-blur-overrides.css`
-in this draft, at alpha 0.65–0.78.
-
-For the repo, the clean integration is a **blur variant in
-`gnome-shell/gnome-shell-template.css`**, rendered by
-`scripts/apply-theme.py` from the same palette, not a hand-appended
-file. Alphas below ~0.6 on Quick Settings would break the repo's own
-4.5:1 contrast policy (`COLORS.md`) over bright wallpapers.
+blur underneath it. The dedicated `gnome-shell/gnome-shell-blur-template.css`
+variant therefore renders the affected Material surfaces with alpha
+values around 0.72–0.78 using the same Matugen tokens as the regular
+Shell theme. `scripts/apply-theme.py --blur` generates the matching
+`gnome-shell/gnome-shell-blur.css`; install that variant when enabling
+this preset. The blur pipeline and translucent CSS are a pair.
 
 ## Why pipelines are merged by a script, not a dconf file
 
