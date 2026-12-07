@@ -37,7 +37,7 @@ The overview gets the deeper treatment: it should feel like a Material
 surface while still allowing the wallpaper to show through. The low
 primary alpha adds a quiet olive cast without turning the blur yellow.
 
-### `material_gnome_shell` — for panel, popups, dock and switchers
+### `material_gnome_shell` — for panel, popups, dock, switchers and application menus
 1. `dual_kawase_blur` — radius 30, brightness 0.72
 2. `luminosity` — saturation ×1.02
 3. `color` — **surface_container** `#212017` at alpha 0.22, normal blend
